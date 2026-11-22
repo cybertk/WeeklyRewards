@@ -73,7 +73,7 @@
         </KeyValues>
     </DropdownButton>
 
-    <Button name="WeeklyRewardsTableCellTemplate" virtual="true">
+    <Button name="WeeklyRewardsTableCellTemplate" registerForClicks="LeftButtonUp,RightButtonUp" virtual="true">
         <Scripts>
             <OnLoad method="OnLoad" />
             <OnEnter method="OnEnter" />

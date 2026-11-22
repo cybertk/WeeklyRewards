@@ -28,7 +28,7 @@ function TableCellMixin:OnEnter()
 
 	if not self:IsEventRegistered("MODIFIER_STATE_CHANGED") then
 		self:RegisterEvent("MODIFIER_STATE_CHANGED")
-		self:SetScript("OnEvent", self.OnModifierStateChanged)
+		self:SetScript("OnEvent", self.OnEnter)
 	end
 end
 
@@ -50,7 +50,13 @@ function TableHeaderCellMixin:OnDisable()
 	self.Arrow:Hide()
 end
 
-function TableHeaderCellMixin:OnClick()
+function TableHeaderCellMixin:OnClick(button)
+	print("ableHeaderCellMixin:OnClick(", button)
+	if button == "RightButton" then
+		self:OpenContextMenu()
+		return
+	end
+
 	local sortKey = self:GetSortKey()
 
 	if not sortKey then
@@ -66,6 +72,14 @@ function TableHeaderCellMixin:OnClick()
 		Settings:Set("windowSortColumn", field)
 		Settings:Set("windowSortAscending", ascending)
 	end
+end
+
+function TableHeaderCellMixin:OpenContextMenu()
+	MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
+		rootDescription:CreateButton(HIDE, function()
+			owner:HideColumn()
+		end)
+	end)
 end
 
 function TableHeaderCellMixin:Init(data)
@@ -179,7 +193,7 @@ function TableHeaderCellMixin:UpdateDesiredWidth(cellText)
 end
 
 function TableHeaderCellMixin:AddRewardToGameTooltip(tooltip, reward)
-	local hint = ("|A:NPE_LeftClick:16:16|a(%s)"):format(IsControlKeyDown() and HIDE or STABLE_FILTER_BUTTON_LABEL)
+	local hint = ("|A:NPE_LeftClick:16:16|a(%s)|A:NPE_RightClick:16:16|a(%s)"):format(IsControlKeyDown() and HIDE or STABLE_FILTER_BUTTON_LABEL, MAIN_MENU)
 
 	GameTooltip_AddColoredDoubleLine(tooltip, reward.name, hint, WHITE_FONT_COLOR, GREEN_FONT_COLOR)
 	GameTooltip_AddColoredLine(tooltip, reward:GetGroupName(), GREEN_FONT_COLOR)
@@ -208,6 +222,7 @@ end
 
 function TableHeaderCellCharacterMixin:OnHideColumn()
 	Settings:Get("hiddenColumns")[self.data.text] = true
+	-- namespace.GUIMain:Redraw()
 end
 
 function TableHeaderCellCharacterMixin:AddExtraStuffToTooltip(tooltip)
@@ -234,6 +249,7 @@ end
 
 function TableHeaderCellRewardMixin:OnHideColumn()
 	ActiveRewards.Get():ToggleExclusion(self.data.reward:GetCandidateID())
+	-- namespace.GUIMain:Redraw()
 end
 
 function TableHeaderCellRewardMixin:AddExtraStuffToTooltip(tooltip)
