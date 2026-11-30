@@ -33,8 +33,11 @@ tools-used:
 ignore:
     - Makefile
     - Tests
+    - tests
+    - ci
     - Screenshots
     - README.md
+    - .github
     # Ignore unused WeeklyKnowledge files to optimize pkg size
     - Embeds/WeeklyKnowledge/Libs
     - Embeds/WeeklyKnowledge/Media
