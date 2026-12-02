@@ -331,6 +331,8 @@ function Character:UpdateXP()
 
 	self.race = select(3, UnitRace("player"))
 	self.lastUpdate = WAPI.GetServerTime()
+
+	return true
 end
 
 local XP_EXHAUSTION_RATE_IN_SECONDS = 0.15 / 24 / 3600
@@ -356,8 +358,8 @@ function Character:AddXPToTooltip(tooltip)
 		return
 	end
 
-	if self:IsCurrent() then
-		self:UpdateXP()
+	if self:IsCurrent() and not self:UpdateXP() then
+		return
 	end
 
 	tooltip:SetText(title .. format(" (|cnGOLD_FONT_COLOR:%s:|r |cffffffff%.1f%%|r)", XP, self.xp * 100), HIGHLIGHT_FONT_COLOR:GetRGB())
@@ -367,7 +369,14 @@ function Character:AddXPToTooltip(tooltip)
 
 	tooltip:AddLine(format("|cn%s:%s|r", color, timeToCharge == 0 and L["character_fully_rested"] or self.resting and TUTORIAL_TITLE30 or EXHAUST_TOOLTIP2))
 	tooltip:AddLine(" ")
-	tooltip:AddLine(CreateAtlasMarkup("GarrMission_CurrencyIcon-Xp", 18, 18) .. format("|cffffd200%s:|r |cn%s:%.1f%%|r", TUTORIAL_TITLE26, color, xp * 100))
+
+	if self:IsCurrent() then
+		local text = ("|cffffd200%s:|r |cn%s:%.1f%% (%d)|r"):format(TUTORIAL_TITLE26, color, xp * 100, math.floor(xp * UnitXPMax("player")))
+		tooltip:AddLine(CreateAtlasMarkup("GarrMission_CurrencyIcon-Xp", 18, 18) .. text)
+	else
+		tooltip:AddLine(CreateAtlasMarkup("GarrMission_CurrencyIcon-Xp", 18, 18) .. format("|cffffd200%s:|r |cn%s:%.1f%%|r", TUTORIAL_TITLE26, color, xp * 100))
+	end
+
 	if timeToCharge and timeToCharge > 0 then
 		tooltip:AddLine(L["character_time_to_fully_rested"]:format(Util.FormatTimeDuration(timeToCharge)), 1, NORMAL_FONT_COLOR.g, 0, false, 18)
 	end

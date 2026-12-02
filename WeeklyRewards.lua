@@ -344,6 +344,10 @@ function WeeklyRewards:Init()
 			character:ReceiveBonusRoll(itemLink)
 		end
 	end)
+
+	self:RegisterEvent("PLAYER_UPDATE_RESTING", function(event)
+		character:UpdateXP()
+	end)
 end
 
 function WeeklyRewards:ExecuteChatCommands(command)
