@@ -147,19 +147,6 @@ function WeeklyRewards:MigrateDB()
 		end
 	end
 
-	if self.db.global.main then
-		Mixin(WeeklyRewardsSettings, self.db.global.main)
-
-		WeeklyRewardsSettings.windowScale = self.db.global.main.windowScale / 100
-		WeeklyRewardsSettings.windowMaxRelativeWidth = self.db.global.main.windowMaxRelativeWidth / 100
-
-		WeeklyRewardsSettings.utilsUntrackQuests = self.db.global.utils.untrackQuests
-		WeeklyRewardsSettings.utilsBroadcastRewards = self.db.global.utils.broadcastRewards
-
-		self.db.global.main = nil
-		self.db.global.utils = nil
-	end
-
 	if WeeklyRewardsSettings.sortColumn ~= nil then
 		WeeklyRewardsSettings.windowSortColumn = WeeklyRewardsSettings.sortColumn
 		WeeklyRewardsSettings.sortColumn = nil
