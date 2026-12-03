@@ -7,7 +7,6 @@ local RewardsGroup = {
 	PREY = "{storyline:6035}",
 	FIELD_ACCOLADES = "{currency:3405}",
 	CORROSIVE_COIN = "{currency:3448}",
-	AQIR = "{faction:2838}",
 }
 
 local function range(start, stop, step)
@@ -417,25 +416,6 @@ namespace.DB.rewardCandidiates["MN"] = {
 			{ quest = 95918, unlockQuest = 96307 }, -- Special Assignment: Wraith Wrath
 			{ quest = 95921, unlockQuest = 96492 }, -- Special Assignment: Demand and Supply
 			{ quest = 95922, unlockQuest = 96029 }, -- Special Assignment: Face the Swarm
-		},
-	},
-	{
-		id = "mn-aqir-satchel",
-		key = "Satchel",
-		atlas = "ui-eventpoi-aqirinvasion",
-		group = RewardsGroup.AQIR,
-		minimumLevel = 80,
-		timeLeft = C_DateAndTime.GetSecondsUntilWeeklyReset,
-		entries = {
-			{
-				quest = 97456,
-				pois = {
-					8812, -- Aqir Invasion of Zul'Aman
-					8813, -- Aqir Invasion of Eversong
-				},
-				items = { 277283 },
-				loot = { 277283, 286563 }, -- Aqir Research Satchel, Aqir Research Token
-			},
 		},
 	},
 	{
