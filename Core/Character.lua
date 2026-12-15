@@ -52,18 +52,23 @@ function Character:New(o)
 end
 
 function Character:_Init()
-	self.name = UnitName("player")
+	self:RefreshInfo()
+	self:UpdateLocation()
+
 	self.GUID = UnitGUID("player")
+	self.progress = {}
+	self.lastUpdate = WAPI.GetServerTime()
+
+	Util:Debug("Initialized new character:", self.name)
+end
+
+function Character:RefreshInfo()
+	self.name = UnitName("player")
 	self.realmName = GetRealmName()
 	self.level = UnitLevel("player")
 	self.faction = UnitFactionGroup("player")
 	self.race = select(3, UnitRace("player"))
 	self.class = select(2, UnitClass("player"))
-	self.progress = {}
-	self.lastUpdate = WAPI.GetServerTime()
-	self.location = GetZoneText()
-
-	Util:Debug("Initialized new character:", self.name)
 end
 
 function Character:_AddProgress(progress, name)

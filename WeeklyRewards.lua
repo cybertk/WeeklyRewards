@@ -235,7 +235,7 @@ function WeeklyRewards:Init()
 		wipe(WeeklyRewardsArchive)
 	end
 
-	character:UpdateFaction()
+	character:RefreshInfo()
 
 	if Settings:Get("utilsUntrackQuests") then
 		character:RemoveQuestsWatch()
