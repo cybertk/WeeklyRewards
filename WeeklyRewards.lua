@@ -335,6 +335,10 @@ function WeeklyRewards:Init()
 	self:RegisterEvent("PLAYER_UPDATE_RESTING", function(event)
 		character:UpdateXP()
 	end)
+
+	self:RegisterEvent("PLAYER_LEAVING_WORLD", function(event)
+		character:UpdateXP()
+	end)
 end
 
 function WeeklyRewards:ExecuteChatCommands(command)
