@@ -109,7 +109,7 @@ function SelectableLootScanner:Start()
 	end
 
 	if #self.session == 0 then -- There is empty loot sometimes, not sure a bug of wow
-		print(RED_FONT_COLOR:WrapTextInColorCode("Failed to init loot cache, reset"))
+		self:Debug(RED_FONT_COLOR:WrapTextInColorCode("Failed to init loot cache, reset"))
 		self.session = nil
 	end
 
