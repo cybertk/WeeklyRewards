@@ -7,6 +7,7 @@
     <Script file="TrackingButton.lua" />
     <Script file="AutomationButton.lua" />
     <Script file="TableCells.lua" />
+    <Script file="Columns.lua" />
     <Script file="TableRows.lua" />
     <Script file="Main.lua" />
 
@@ -116,4 +117,33 @@
     </Button>
 
     <Button name="WeeklyRewardsTableHeaderCellRewardTemplate" inherits="WeeklyRewardsTableHeaderCellTemplate" mixin="WeeklyRewardsTableHeaderCellRewardMixin" virtual="true" />
+
+    <Button name="WeeklyRewardsTableDataCellTemplate" virtual="true">
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString parentKey="Text" inherits="GameFontHighlightSmall">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" />
+                        <Anchor point="BOTTOMRIGHT" />
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnEnter method="OnEnter" />
+            <OnLeave method="OnLeave" />
+            <OnClick method="OnClick" />
+        </Scripts>
+    </Button>
+
+    <Button name="WeeklyRewardsIndexCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsIndexCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsNameCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsNameCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsRealmCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsRealmCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsLevelCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsLevelCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsItemLevelCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsItemLevelCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsFactionCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsFactionCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsCovenantCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsCovenantCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsLocationCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsLocationCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsLastUpdateCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsLastUpdateCellMixin" virtual="true" />
+    <Button name="WeeklyRewardsRewardCellTemplate" inherits="WeeklyRewardsTableDataCellTemplate" mixin="WeeklyRewardsRewardCellMixin" virtual="true" />
 </Ui>

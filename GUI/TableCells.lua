@@ -42,6 +42,11 @@ function TableCellMixin:AddExtraStuffToTooltip(tooltip) end
 
 local TableHeaderCellMixin = CreateFromMixins(TableCellMixin)
 
+function TableHeaderCellMixin:OnLoad()
+	TableCellMixin.OnLoad(self)
+	self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+end
+
 function TableHeaderCellMixin:OnEnable()
 	self:UpdateArrow()
 end
@@ -50,7 +55,12 @@ function TableHeaderCellMixin:OnDisable()
 	self.Arrow:Hide()
 end
 
-function TableHeaderCellMixin:OnClick()
+function TableHeaderCellMixin:OnClick(button)
+	if button == "RightButton" then
+		self:ShowDisplayModeMenu()
+		return
+	end
+
 	local sortKey = self:GetSortKey()
 
 	if not sortKey then
@@ -66,6 +76,70 @@ function TableHeaderCellMixin:OnClick()
 		Settings:Set("windowSortColumn", field)
 		Settings:Set("windowSortAscending", ascending)
 	end
+end
+
+function TableHeaderCellMixin:GetDisplayOptions()
+	local cellMixin = self.data and self.data.cellMixin
+	if cellMixin and cellMixin.GetDisplayOptions then
+		return cellMixin:GetDisplayOptions()
+	end
+end
+
+function TableHeaderCellMixin:GetDisplayModeKey()
+	if self.data.reward then
+		return "reward"
+	end
+
+	return self.data.key
+end
+
+function TableHeaderCellMixin:GetDisplayMode()
+	return namespace.GetColumnDisplayMode(self:GetDisplayModeKey(), self:GetDisplayOptions())
+end
+
+function TableHeaderCellMixin:SetDisplayMode(id)
+	local key = self:GetDisplayModeKey()
+	if not key then
+		return
+	end
+
+	Settings:Get("columnDisplayModes")[key] = id
+	namespace.GUIMain:Redraw()
+end
+
+function TableHeaderCellMixin:ShowDisplayModeMenu()
+	local options = self:GetDisplayOptions()
+	if not options or #options < 2 then
+		return
+	end
+
+	MenuUtil.CreateContextMenu(self, function(_, root)
+		for _, option in ipairs(options) do
+			local displayOption = option
+			root:CreateRadio(displayOption.text, function()
+				return self:GetDisplayMode() == displayOption.id
+			end, function()
+				self:SetDisplayMode(displayOption.id)
+			end)
+		end
+	end)
+end
+
+function namespace.GetColumnDisplayMode(key, options)
+	if not options or #options == 0 then
+		return
+	end
+
+	local saved = key and Settings:Get("columnDisplayModes")[key]
+	if saved then
+		for _, option in ipairs(options) do
+			if option.id == saved then
+				return saved
+			end
+		end
+	end
+
+	return options[1].id
 end
 
 function TableHeaderCellMixin:Init(data)
@@ -212,6 +286,11 @@ end
 
 function TableHeaderCellCharacterMixin:AddExtraStuffToTooltip(tooltip)
 	tooltip:AddLine(GREEN_FONT_COLOR:WrapTextInColorCode(L["table_sort_hint"]))
+
+	local options = self:GetDisplayOptions()
+	if options and #options >= 2 then
+		tooltip:AddLine(GREEN_FONT_COLOR:WrapTextInColorCode(L["table_display_mode_hint"]))
+	end
 end
 
 local TableHeaderCellRewardMixin = CreateFromMixins(TableHeaderCellMixin)
@@ -239,6 +318,84 @@ end
 function TableHeaderCellRewardMixin:AddExtraStuffToTooltip(tooltip)
 	self:AddRewardToGameTooltip(tooltip, self.data.reward)
 end
+
+local TableDataCellMixin = {}
+
+-- Column arguments match TableBuilderColumnMixin:ConstructCells / ConstructCell.
+-- ConstructCell calls Init once per acquired frame, then Populate(rowData, dataProviderKey).
+function TableDataCellMixin:Init(column)
+	self.column = column
+	self.reward = column and column.reward
+
+	-- Data tables used by the WeeklyKnowledge renderer are not frames. TableBuilder cells get their scripts from the template.
+	if not self.GetObjectType then
+		self:Bind()
+	end
+end
+
+function TableDataCellMixin:Populate(rowData, dataIndex)
+	self.rowData = rowData
+	self.character = rowData and (rowData.character or rowData)
+	self.rowIndex = dataIndex
+	self:Update()
+end
+
+function TableDataCellMixin:Update()
+	self:SetCellText("")
+end
+
+function TableDataCellMixin:SetCellText(text)
+	self.text = text
+
+	if self.Text then
+		self.Text:SetText(text or "")
+	end
+end
+
+-- WeeklyKnowledge calls lowercase fields on the data table. A TableBuilder cell is the frame, so its scripts call the methods.
+function TableDataCellMixin:Bind()
+	local owner = self
+
+	self.onEnter = function(cellFrame)
+		owner:OnEnter(cellFrame)
+	end
+
+	self.onLeave = function(cellFrame)
+		owner:OnLeave(cellFrame)
+	end
+end
+
+function TableDataCellMixin:GetInteractionFrame(frame)
+	if type(frame) == "table" and frame.GetObjectType then
+		return frame
+	end
+
+	return self
+end
+
+function TableDataCellMixin:OnEnter(frame)
+	local cellFrame = self:GetInteractionFrame(frame)
+	GameTooltip:SetOwner(cellFrame, "ANCHOR_RIGHT")
+	self:AddExtraStuffToTooltip(GameTooltip, cellFrame)
+
+	if GameTooltip:NumLines() > 0 then
+		GameTooltip:Show()
+	else
+		GameTooltip:Hide()
+	end
+end
+
+function TableDataCellMixin:OnLeave()
+	GameTooltip:Hide()
+end
+
+function TableDataCellMixin:OnClick() end
+
+function TableDataCellMixin:onClick(frame)
+	self:OnClick(frame)
+end
+
+function TableDataCellMixin:AddExtraStuffToTooltip(tooltip, cellFrame) end
 
 WeeklyRewardsTableHeaderCellCharacterMixin = TableHeaderCellCharacterMixin
 WeeklyRewardsTableHeaderCellRewardMixin = TableHeaderCellRewardMixin

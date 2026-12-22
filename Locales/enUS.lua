@@ -60,6 +60,9 @@ L["covenant_not_joined"] = "This character has not joined a Covenant."
 
 -- Table tooltips
 L["table_sort_hint"] = "<Left-Click to sort>"
+L["table_display_mode_hint"] = "<Right-Click to change display>"
+L["column_display_relative"] = "Relative"
+L["column_display_date"] = "Date"
 L["table_reset_progress_hint"] = "<Ctrl-Click to reset progress>"
 L["table_alts_collect_hint"] = "Log in on this character to update its progress."
 
