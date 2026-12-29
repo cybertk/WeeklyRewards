@@ -62,13 +62,38 @@ function Character:_Init()
 	Util:Debug("Initialized new character:", self.name)
 end
 
+function Character:UpdateRealm()
+	if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+		self.realmName = GetRealmName()
+		return
+	end
+
+	if C_GameRules.IsGameRuleActive(Enum.GameRule.HardcoreRuleset) then
+		self.realmName = GUILD_PLAYSTYLE_HARDCORE
+		return
+	end
+
+	local pvp = C_GameRules.IsGameRuleActive(Enum.GameRule.PvPRuleset)
+	local rp = C_GameRules.IsGameRuleActive(Enum.GameRule.RPRuleset)
+	if pvp and rp then
+		self.realmName = GDAPI_REALMTYPE_PVP_RP
+	elseif pvp then
+		self.realmName = GDAPI_REALMTYPE_PVP
+	elseif rp then
+		self.realmName = GDAPI_REALMTYPE_RP
+	else
+		self.realmName = GDAPI_REALMTYPE_NORMAL
+	end
+end
+
 function Character:RefreshInfo()
 	self.name = UnitName("player")
-	self.realmName = GetRealmName()
 	self.level = UnitLevel("player")
 	self.faction = UnitFactionGroup("player")
 	self.race = select(3, UnitRace("player"))
 	self.class = select(2, UnitClass("player"))
+
+	self:UpdateRealm()
 end
 
 function Character:_AddProgress(progress, name)
